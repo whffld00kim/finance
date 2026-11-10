@@ -9,6 +9,7 @@
       "firebase.json",
       "database.rules.json",
       "**/.*",
+      "**/.*/**",
       "**/node_modules/**",
       "*.txt",
       "README.md",
