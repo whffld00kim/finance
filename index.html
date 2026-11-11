@@ -4,6 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>재무현황 관리</title>
+<!-- 옛 주소(github.io)로 들어오면 새 주소로 넘기기만 한다 (2026-11-11 — 전엔 맨 위에 이동 띠만 달고 옛 판 앱 전체가 그대로 돌았다).
+     앱을 띄우지 않고(window.__financeMoved — 로그인 확인·화면 준비·서비스워커 등록을 건너뛴다) 그 주소에 남아 있던 이 앱의 기기 사본도 지운다.
+     못 올린 변경을 기기에 쌓아 두는 앱이 아니어서(끊긴 동안엔 저장을 막는다) 예외 없이 넘긴다 -->
+<script>
+  if (/(^|\.)github\.io$/.test(location.hostname)) {
+    window.__financeMoved = true;
+    try { ['finance_data_v3', 'stock_data_v1', 'stockDate', 'finance_hidden_rows', 'finance_cache_v1'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}   // 넘어가기 전 빈 표가 비치지 않게
+    location.replace('https://minsung-finance.web.app/');
+  }
+</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a3c6e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -992,6 +1003,7 @@ function signOut() {
 // 로그인 상태가 정해진 뒤에야 데이터를 읽는다.
 // 규칙이 인증을 요구하므로, 로그인 전에 읽으면 권한 거부가 난다.
 auth.onAuthStateChanged(async user => {
+  if (window.__financeMoved) return;   // 옛 주소 — 새 주소로 넘어가는 중이다. 서버를 읽거나 사본을 다시 쓰지 않는다
   const lock = document.getElementById('appLockScreen');
   const btn = document.getElementById('lockGoogleBtn');
 
@@ -3389,6 +3401,7 @@ async function startApp() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (window.__financeMoved) return;   // 옛 주소 — 화면을 준비하지 않는다
   addModal  = new bootstrap.Modal(document.getElementById('addModal'));
 
   // 잠금 화면은 기본으로 띄워두고, onAuthStateChanged가 로그인을 확인하면 내린다.
@@ -3398,18 +3411,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script>
-// 주소 이전 (2026-10-15): github.io 공용 주소 → 전용 주소. 옛 주소에선 맨 위에 이동 띠를 보인다 (로그인 화면 위에도).
-// 옮길 기기 설정은 없다 — 숨긴 행은 서버에 있고, 새 주소에선 구글 로그인만 한 번 다시 하면 된다
-(function () {
-  if (!/(^|\.)github\.io$/.test(location.hostname)) return;
-  const bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:100000;background:#f59e0b;color:#111;padding:10px 12px;text-align:center;font-size:14px;line-height:1.5;font-weight:600';
-  bar.innerHTML = '재무현황이 새 주소로 옮겼습니다 <a href="https://minsung-finance.web.app/" style="margin-left:8px;padding:4px 12px;border-radius:6px;background:#111;color:#fff;text-decoration:none">새 주소로 이동</a>';
-  document.body.appendChild(bar);
-})();
-</script>
-<script>
-if ('serviceWorker' in navigator) {
+// 주소 이전 (2026-10-15): github.io 공용 주소 → 전용 주소 minsung-finance.web.app.
+// 옛 주소의 「새 주소로 이동」 띠는 2026-11-11 에 없앴다 — 문서 맨 앞 스크립트가 바로 넘긴다. 옛 주소에서는 서비스워커도 새로 등록하지 않는다
+if ('serviceWorker' in navigator && !window.__financeMoved) {
   // 새 SW가 컨트롤을 가져가면 즉시 새로고침. 편집 중이던 칸은 먼저 포커스를 빼서(change) 저장되게 한다 (2026-10-12)
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
