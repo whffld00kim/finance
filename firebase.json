@@ -52,6 +52,15 @@
             "value": "no-cache"
           }
         ]
+      },
+      {
+        "source": "/manifest-tab.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
   }
